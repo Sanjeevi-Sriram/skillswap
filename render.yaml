@@ -1,22 +1,16 @@
 # Render "Blueprint": tells Render how to build and run SkillSwap as ONE web service.
-# Demo mode: no database account needed. A temporary MongoDB runs inside the app and
-# is refilled with demo users on every start. To use a permanent database instead,
-# set MONGO_URI to a MongoDB Atlas connection string and set USE_MEMORY_DB to false.
 services:
   - type: web
     name: skillswap
     runtime: node
     plan: free
-    region: singapore
-    buildCommand: npm run install-all && npm run build && npm run download-db --prefix server
+    buildCommand: npm run install-all && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
-      - key: USE_MEMORY_DB
-        value: "true"
-      - key: MONGOMS_DOWNLOAD_DIR          # keep the MongoDB binary inside the project folder
-        value: /opt/render/project/src/.mongodb-binaries
+      - key: MONGO_URI
+        sync: false            # you paste your MongoDB Atlas connection string in the Render dashboard
       - key: JWT_SECRET
-        generateValue: true                # Render creates a random secret
+        generateValue: true    # Render creates a random secret for you
       - key: JWT_EXPIRES_IN
         value: 7d
